@@ -75,7 +75,28 @@ export default function CommercialDebtRecoveryGuide({ t, kitBrand }) {
 
   const outcomeCopy = t.selfCheckOutcomes[selfCheck.outcome];
 
-  const notInForceSource = getSourceByKey(t.notInForceSourceKey);
+  const inForceSource = getSourceByKey(t.inForceSourceKey);
+
+  function SourceLinks({ keys }) {
+    if (!keys?.length) return null;
+    return (
+      <>
+        {keys.map((key, index) => {
+          const src = getSourceByKey(key);
+          if (!src) return null;
+          const label = t.sourceShortLabels?.[key] ?? t.sourceLinkLabel;
+          return (
+            <span key={key}>
+              {index > 0 ? " · " : ""}
+              <a href={src.url} target="_blank" rel="noopener noreferrer">
+                {label}
+              </a>
+            </span>
+          );
+        })}
+      </>
+    );
+  }
 
   const footerT = {
     disclaimer: t.legalDisclaimer,
@@ -101,14 +122,14 @@ export default function CommercialDebtRecoveryGuide({ t, kitBrand }) {
       <p className="note">{t.legalDisclaimer}</p>
 
       <section
-        className="card guide-not-in-force"
-        aria-labelledby="not-in-force-title"
+        className="card guide-in-force"
+        aria-labelledby="in-force-title"
       >
-        <h2 id="not-in-force-title">{t.notInForceTitle}</h2>
+        <h2 id="in-force-title">{t.inForceTitle}</h2>
         <p className="note" style={{ marginTop: 0 }}>
-          {t.notInForceBody}{" "}
-          {notInForceSource ? (
-            <a href={notInForceSource.url} target="_blank" rel="noopener noreferrer">
+          {t.inForceBody}{" "}
+          {inForceSource ? (
+            <a href={inForceSource.url} target="_blank" rel="noopener noreferrer">
               ({t.sourceLinkLabel})
             </a>
           ) : null}
@@ -133,6 +154,23 @@ export default function CommercialDebtRecoveryGuide({ t, kitBrand }) {
         ))}
       </section>
 
+      {t.exclusionsTitle ? (
+        <section className="card" aria-labelledby="exclusions-title">
+          <h2 id="exclusions-title">{t.exclusionsTitle}</h2>
+          <p className="note" style={{ marginTop: 0 }}>
+            {t.exclusionsIntro}
+          </p>
+          <ul className="list">
+            {t.exclusionsItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className="note" style={{ marginTop: 8 }}>
+            Source : <SourceLinks keys={[t.exclusionsSourceKey]} />
+          </p>
+        </section>
+      ) : null}
+
       <section className="card" aria-labelledby="how-title">
         <h2 id="how-title">{t.howTitle}</h2>
         <ol className="list guide-steps">
@@ -154,6 +192,57 @@ export default function CommercialDebtRecoveryGuide({ t, kitBrand }) {
           })}
         </ol>
       </section>
+
+      {t.deadlinesTitle ? (
+        <section className="card" aria-labelledby="deadlines-title">
+          <h2 id="deadlines-title">{t.deadlinesTitle}</h2>
+          <p className="note" style={{ marginTop: 0 }}>
+            {t.deadlinesIntro}
+          </p>
+          <ul className="list guide-deadlines">
+            {t.deadlinesItems.map((item) => (
+              <li key={item.label}>
+                <strong>{item.label}</strong>
+                <span className="note" style={{ display: "block", marginTop: 4 }}>
+                  {item.body}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="note" style={{ marginTop: 8 }}>
+            Sources : <SourceLinks keys={t.deadlinesSourceKeys} />
+          </p>
+        </section>
+      ) : null}
+
+      {t.tariffsTitle ? (
+        <section className="card" aria-labelledby="tariffs-title">
+          <h2 id="tariffs-title">{t.tariffsTitle}</h2>
+          <p className="note" style={{ marginTop: 0 }}>
+            {t.tariffsIntro}
+          </p>
+          <ul className="list guide-tariffs">
+            {t.tariffsItems.map((item) => (
+              <li key={item.label}>
+                <strong>{item.label}</strong>
+                {": "}
+                {item.amount}
+                {item.note ? ` (${item.note})` : ""}
+              </li>
+            ))}
+          </ul>
+          <p className="note" style={{ marginTop: 12 }}>
+            {t.tariffsTotalLabel} : <strong>{t.tariffsTotal}</strong>,{" "}
+            {t.tariffsTotalFootnote}
+          </p>
+          <p className="note" style={{ marginTop: 8 }}>
+            {t.tariffsDebtorPaysNote}
+          </p>
+          <p className="note" style={{ marginTop: 8 }}>
+            Sources : <SourceLinks keys={t.tariffsSourceKeys} />
+          </p>
+        </section>
+      ) : null}
 
       <section className="card" aria-labelledby="if-not-title">
         <h2 id="if-not-title">{t.ifNotTitle}</h2>
